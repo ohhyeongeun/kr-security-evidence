@@ -1,0 +1,207 @@
+{
+  "version": "0.1.0",
+  "notice": "첨부 자료를 참고해 만든 비공식 증빙 체크리스트. 현재 적용 규정이나 전수 준수표가 아님. 링크 중 일부는 발간자료 목록.",
+  "sources": [
+    {
+      "id": "KCMVP-2023",
+      "title": "암호모듈 시험 및 검증지침",
+      "edition": "2023-03-09",
+      "role": "보관본·개정 이력",
+      "anchor": "제48–55조",
+      "url": "https://www.nis.go.kr/AF/1_7_7_1.do"
+    },
+    {
+      "id": "KCMVP-2025",
+      "title": "암호모듈 시험 및 검증지침",
+      "edition": "2025-06-01",
+      "role": "첨부본 기준 지침",
+      "anchor": "제4조, 제48–55조, 부칙 시행일",
+      "url": "https://www.nis.go.kr/AF/1_7_7_1.do"
+    },
+    {
+      "id": "BASIC",
+      "title": "국가사이버보안기본지침",
+      "edition": "첨부본",
+      "role": "기관 적용범위 확인 필요",
+      "anchor": "제22·25·27·55·61·66·75·78조",
+      "url": "https://www.ncsc.go.kr/template/resources/file/nis_guide_lines_2023_1_31.pdf"
+    },
+    {
+      "id": "MEDIA",
+      "title": "저장매체 보안관리 및 불용처리 지침",
+      "edition": "2026-12-01",
+      "role": "기관 적용범위 확인 필요",
+      "anchor": "제5·10–15조",
+      "url": "https://www.nis.go.kr/AF/1_7_7_1.do"
+    },
+    {
+      "id": "WHITEPAPER",
+      "title": "2026 국가정보보호백서",
+      "edition": "2026",
+      "role": "배경 설명, 의무 판단에서 제외",
+      "anchor": "PDF 131·145·222쪽 시작",
+      "url": "https://www.kisa.kr/20303/form?page=1&postSeq=12006"
+    },
+    {
+      "id": "AI",
+      "title": "국가·공공기관 AI 보안 가이드북",
+      "edition": "2025-12-10 첨부 파일명",
+      "role": "실무 권고",
+      "anchor": "제2장 AI시스템 보안대책, 제3장 에이전틱 AI 보안대책",
+      "url": "https://www.nis.go.kr/AF/1_7_7_1.do"
+    },
+    {
+      "id": "N2SF",
+      "title": "국가 망 보안체계(N2SF) 이해 및 활용 안내",
+      "edition": "첨부본",
+      "role": "실무 안내",
+      "anchor": "PDF 4–8쪽 단계 개요",
+      "url": "https://www.nis.go.kr/AF/1_7_7_1.do"
+    },
+    {
+      "id": "SUPPLY",
+      "title": "SW 공급망 보안 강화 로드맵",
+      "edition": "2026-06",
+      "role": "정책 로드맵, 자체점검에 활용",
+      "anchor": "PDF 16–19쪽, SBOM 기반 관리 모델",
+      "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148967046"
+    }
+  ],
+  "controls": [
+    {
+      "id": "GOV-01",
+      "title": "로그 보존·검토 책임 문서화",
+      "scope": "기관의 로그 관리가 점검 범위인 경우",
+      "sources": [
+        "BASIC 제55조"
+      ],
+      "kind": "운영"
+    },
+    {
+      "id": "GOV-02",
+      "title": "계정 변경·회수의 담당과 증빙",
+      "scope": "계정을 사용하는 정보시스템",
+      "sources": [
+        "BASIC 제75조"
+      ],
+      "kind": "운영"
+    },
+    {
+      "id": "GOV-03",
+      "title": "계약·개발 보안 검토 결과 보관",
+      "scope": "외부 계약 또는 신규 개발",
+      "sources": [
+        "BASIC 제25·27조"
+      ],
+      "kind": "개발"
+    },
+    {
+      "id": "KCM-01",
+      "title": "검증서·모듈 버전·운영환경 일치 여부 수동 검토",
+      "scope": "공식 검증필 모듈의 도입·운영이 요구되는 경우",
+      "sources": [
+        "KCMVP-2025 제4조",
+        "BASIC 제22조",
+        "WHITEPAPER PDF 131쪽 이하(배경)"
+      ],
+      "kind": "검증"
+    },
+    {
+      "id": "KCM-02",
+      "title": "모듈 변경·만료·재검증 검토 기록",
+      "scope": "검증필 모듈의 형상·기능 변경 또는 검증 효력 검토 시",
+      "sources": [
+        "KCMVP-2025 제48–55조",
+        "KCMVP-2023 제48–55조(이력 비교)"
+      ],
+      "kind": "검증"
+    },
+    {
+      "id": "MED-01",
+      "title": "저장매체 대장과 담당자 지정",
+      "scope": "휴대용 및 관리 대상 저장매체",
+      "sources": [
+        "MEDIA 제5·10조",
+        "BASIC 제78조"
+      ],
+      "kind": "매체"
+    },
+    {
+      "id": "MED-02",
+      "title": "불용 전 승인·처리·확인 기록 분리 보관",
+      "scope": "저장매체 폐기·불용·재사용",
+      "sources": [
+        "MEDIA 제11–14조",
+        "BASIC 제61조"
+      ],
+      "kind": "매체"
+    },
+    {
+      "id": "MED-03",
+      "title": "외부 수리 또는 반출 전 검토 기록",
+      "scope": "매체·정보시스템이 외부에 전달되는 경우",
+      "sources": [
+        "MEDIA 제15–16조"
+      ],
+      "kind": "매체"
+    },
+    {
+      "id": "AI-01",
+      "title": "데이터의 출처·등급·접근권한 검토",
+      "scope": "학습·평가·검색증강 데이터 사용 시",
+      "sources": [
+        "AI 제2장(M01·M05)",
+        "WHITEPAPER PDF 145쪽 이하(배경)"
+      ],
+      "kind": "AI"
+    },
+    {
+      "id": "AI-02",
+      "title": "AI 운영 책임과 고위험 동작 승인 증빙",
+      "scope": "운영 환경에서 AI 또는 에이전트를 사용 시",
+      "sources": [
+        "AI 제2–3장"
+      ],
+      "kind": "AI"
+    },
+    {
+      "id": "NET-01",
+      "title": "업무정보 등급·정보서비스의 범위 검토",
+      "scope": "N2SF 적용 여부와 범위 확인 시",
+      "sources": [
+        "N2SF PDF 4–7쪽",
+        "BASIC 제66조"
+      ],
+      "kind": "망"
+    },
+    {
+      "id": "NET-02",
+      "title": "검토한 위협과 선택한 보호조치 기록",
+      "scope": "정보서비스의 보호조치 선택·변경 시",
+      "sources": [
+        "N2SF PDF 7–8쪽"
+      ],
+      "kind": "망"
+    },
+    {
+      "id": "SUP-01",
+      "title": "릴리스 버전과 SBOM 증빙 연결",
+      "scope": "소프트웨어 공급·조달·배포",
+      "sources": [
+        "SUPPLY PDF 16–19쪽",
+        "WHITEPAPER PDF 222쪽 이하(배경)"
+      ],
+      "kind": "공급망"
+    },
+    {
+      "id": "SUP-02",
+      "title": "구성요소 변경의 SBOM 갱신과 검토 기록",
+      "scope": "소프트웨어 또는 구성요소 변경 시",
+      "sources": [
+        "SUPPLY PDF 18–19쪽",
+        "BASIC 제27조"
+      ],
+      "kind": "공급망"
+    }
+  ]
+}

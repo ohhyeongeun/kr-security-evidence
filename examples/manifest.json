@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "attestations": [
+    {
+      "id": "GOV-01",
+      "state": "recorded",
+      "recorded_on": "2026-12-01",
+      "review_due": "2027-01-01",
+      "evidence": "demo-evidence.txt",
+      "sha256": "b50b34e1764147c404bdd842d3e907e68f3db8c870ec7ad9fb0342bf5f52ba08"
+    },
+    {
+      "id": "AI-02",
+      "state": "review_exclusion",
+      "reason_code": "SCOPE_NOT_CONFIRMED"
+    }
+  ]
+}
