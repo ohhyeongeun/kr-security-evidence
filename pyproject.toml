@@ -16,6 +16,10 @@ kr-security-evidence = "evidence:main"
 
 [tool.setuptools]
 py-modules = ["evidence"]
+packages = ["kr_security_evidence"]
+
+[tool.setuptools.package-data]
+kr_security_evidence = ["controls.json"]
 
 [tool.ruff]
 target-version = "py310"

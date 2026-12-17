@@ -13,8 +13,9 @@ import re
 import stat
 import sys
 import tempfile
+from importlib import resources
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, BinaryIO
 
 ROOT = Path(__file__).resolve().parent
 LIMIT = 32 * 1024 * 1024
@@ -50,14 +51,36 @@ def reject_constant(_: str) -> None:
     raise SafeInputError("JSON에서 NaN·Infinity를 허용하지 않습니다")
 
 
-def read_json(path: Path, max_bytes: int = 1024 * 1024) -> Any:
-    with path.open("rb") as f:
-        st = os.fstat(f.fileno())
-        if not stat.S_ISREG(st.st_mode):
-            raise SafeInputError("일반 JSON 파일만 읽을 수 있습니다")
-        if st.st_size > max_bytes:
-            raise SafeInputError("JSON 크기 한도를 초과했습니다")
-        data = f.read(max_bytes + 1)
+def _open_regular_file(
+    path: Path,
+    error: Exception,
+    *,
+    follow_symlinks: bool = True,
+) -> BinaryIO:
+    """Open *path* for reading, rejecting non-regular files without blocking.
+
+    A plain open() of a FIFO with no writer blocks indefinitely before any
+    fstat() check can run. Check the type before opening and open
+    non-blocking (where supported), then re-validate the descriptor so a
+    path swapped between the check and the open is still rejected.
+    """
+    st = path.stat() if follow_symlinks else path.lstat()
+    if not stat.S_ISREG(st.st_mode):
+        raise error
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NONBLOCK", 0)
+    if not follow_symlinks:
+        flags |= getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(path, flags)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise error
+        return os.fdopen(fd, "rb")
+    except BaseException:
+        os.close(fd)
+        raise
+
+
+def _parse_json(data: bytes, max_bytes: int) -> Any:
     if len(data) > max_bytes:
         raise SafeInputError("JSON 크기 한도를 초과했습니다")
     return json.loads(
@@ -65,6 +88,27 @@ def read_json(path: Path, max_bytes: int = 1024 * 1024) -> Any:
         object_pairs_hook=unique,
         parse_constant=reject_constant,
     )
+
+
+def read_json(path: Path, max_bytes: int = 1024 * 1024) -> Any:
+    with _open_regular_file(path, SafeInputError("일반 JSON 파일만 읽을 수 있습니다")) as f:
+        if os.fstat(f.fileno()).st_size > max_bytes:
+            raise SafeInputError("JSON 크기 한도를 초과했습니다")
+        data = f.read(max_bytes + 1)
+    return _parse_json(data, max_bytes)
+
+
+def load_catalogue() -> dict[str, Any]:
+    """Load the packaged controls.json.
+
+    The catalogue ships as package data in ``kr_security_evidence`` so the
+    installed console entry point works from a wheel, not only from a
+    repository checkout where the file happened to sit next to evidence.py.
+    """
+    resource = resources.files("kr_security_evidence").joinpath("controls.json")
+    with resource.open("rb") as f:
+        data = f.read(1024 * 1024 + 1)
+    return _parse_json(data, 1024 * 1024)
 
 
 def write_text_atomic(path: Path, content: str) -> None:
@@ -126,11 +170,12 @@ def file_digest(root: Path, rel: str) -> str:
         raise ValueError("not an in-scope regular file")
     digest = hashlib.sha256()
     count = 0
-    with real.open("rb") as f:
-        st = os.fstat(f.fileno())
-        if not stat.S_ISREG(st.st_mode):
-            raise ValueError("not an in-scope regular file")
-        if st.st_size > LIMIT:
+    with _open_regular_file(
+        real,
+        ValueError("not an in-scope regular file"),
+        follow_symlinks=False,
+    ) as f:
+        if os.fstat(f.fileno()).st_size > LIMIT:
             raise ValueError("file size limit")
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             count += len(chunk)
@@ -456,7 +501,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     try:
         args = parser.parse_args(argv)
-        catalogue = read_json(ROOT / "controls.json")
+        catalogue = load_catalogue()
 
         if args.op == "catalog":
             print(json.dumps(catalogue, ensure_ascii=False, indent=2))

@@ -6,6 +6,8 @@ import io
 import json
 import os
 import stat
+import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -22,7 +24,7 @@ class ReviewTest(unittest.TestCase):
         self.addCleanup(self.t.cleanup)
         self.root = Path(self.t.name).resolve()
         (self.root / "doc").write_bytes(b"sample")
-        self.cat = E.read_json(E.ROOT / "controls.json")
+        self.cat = E.load_catalogue()
         self.rec: dict[str, Any] = {
             "id": "GOV-01",
             "state": "recorded",
@@ -175,6 +177,48 @@ class ReviewTest(unittest.TestCase):
             self.assertRaises(ValueError),
         ):
             E.file_digest(self.root, "doc")
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "FIFO를 만들 수 없는 플랫폼입니다")
+    def test_fifo_rejected_without_blocking(self) -> None:
+        # A real FIFO with no writer: a plain open("rb") would hang forever,
+        # which the mocked-fstat tests above cannot detect.
+        fifo = self.root / "pipe"
+        os.mkfifo(fifo)
+        with self.assertRaises(ValueError):
+            E.file_digest(self.root, "pipe")
+        self.assertEqual(
+            self.status(dict(self.rec, evidence="pipe")),
+            "evidence_unavailable_or_unsafe",
+        )
+        with self.assertRaises(E.SafeInputError):
+            E.read_json(fifo)
+
+    def test_catalogue_is_packaged_resource(self) -> None:
+        # The installed wheel must carry controls.json as package data; the
+        # loader must not depend on a file sitting next to evidence.py.
+        from importlib import resources
+
+        resource = resources.files("kr_security_evidence").joinpath("controls.json")
+        self.assertTrue(resource.is_file())
+        self.assertEqual(
+            E.load_catalogue(),
+            json.loads(resource.read_text(encoding="utf-8")),
+        )
+
+    def test_catalog_utf8_under_legacy_stdio_encoding(self) -> None:
+        # Simulate a Windows locale code page (cp1252/cp949): the child must
+        # still emit UTF-8 instead of failing on Korean catalogue text.
+        env = dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0")
+        proc = subprocess.run(
+            [sys.executable, str(E.ROOT / "evidence.py"), "catalog"],
+            capture_output=True,
+            env=env,
+            timeout=30,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr.decode("utf-8", "replace"))
+        catalogue = json.loads(proc.stdout.decode("utf-8"))
+        self.assertEqual(len(catalogue["controls"]), 14)
 
     def test_catalog_all_sources_and_unique_ids(self) -> None:
         sources = {x["id"]: x for x in self.cat["sources"]}
