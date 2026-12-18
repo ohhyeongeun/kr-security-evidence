@@ -1,3 +1,5 @@
+[한국어](README.md) | [English](README.en.md)
+
 # 공공 보안 증빙 자체점검 (kr-security-evidence)
 
 지침에 맞는지 자동으로 판정하는 대신, **검토할 항목과 제출할 증빙이 빠졌는지,
