@@ -1,4 +1,6 @@
 __pycache__/
 *.pyc
+build/
+*.egg-info/
 private/
 local-evidence/
