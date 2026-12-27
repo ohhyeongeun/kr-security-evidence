@@ -1,0 +1,29 @@
+﻿name: Rust CLI CI
+
+on:
+  push:
+    branches: [main, feat/rust-cli]
+    paths:
+      - 'rust/**'
+      - '.github/workflows/rust-cli.yml'
+  pull_request:
+    paths:
+      - 'rust/**'
+      - '.github/workflows/rust-cli.yml'
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Run tests
+        run: cargo test --all-targets
+      - name: Build release binary
+        run: cargo build --release
