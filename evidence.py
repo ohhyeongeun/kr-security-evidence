@@ -1,4 +1,5 @@
 """Offline evidence register. A matching hash does not prove compliance."""
+from png_check import check_chunks
 import argparse
 import collections
 import datetime as dt
@@ -37,7 +38,7 @@ def calendar_date(v):
         raise ValueError("날짜는 YYYY-MM-DD 형식이어야 합니다")
     return dt.date.fromisoformat(v)
 
-def file_digest(root, rel):
+def file_digest(root, rel, *, png_buffer=None):
     if not isinstance(rel, str) or len(rel) > 260 or "\\" in rel or ":" in rel or any(ord(c)<32 for c in rel):
         raise ValueError("invalid relative path")
     parts = rel.split("/")
@@ -61,9 +62,11 @@ def file_digest(root, rel):
             if count>LIMIT:
                 raise ValueError("file size limit")
             digest.update(b)
+            if png_buffer is not None:
+                png_buffer.extend(b)
     return digest.hexdigest()
 
-def validate(catalogue, records, evidence_root, as_of):
+def validate(catalogue, records, evidence_root, as_of, *, check_png=False):
     if type(records) is not dict or set(records) != {"schema_version","attestations"} or type(records["schema_version"]) is not int or records["schema_version"]!=1:
         raise ValueError("schema_version 1과 attestations가 필요합니다")
     entries=records["attestations"]
@@ -99,8 +102,15 @@ def validate(catalogue, records, evidence_root, as_of):
             row["status"]="exclusion_review_needed"
         else:
             try:
-                actual=file_digest(evidence_root,item["evidence"])
+                rel = item["evidence"]
+                inspect = check_png and isinstance(rel, str) and rel.lower().endswith(".png")
+                buf = bytearray() if inspect else None
+                actual = file_digest(evidence_root, rel, png_buffer=buf)
+                if inspect:
+                    row["png_check"] = check_chunks(buf)
+                    del buf
                 row["status"]=("hash_mismatch" if actual!=item["sha256"] else
+                               "png_review_needed" if inspect and row["png_check"] != "ok" else
                                "review_overdue" if calendar_date(item["review_due"])<as_of else
                                "evidence_recorded")
             except (OSError,ValueError,RuntimeError):
@@ -117,6 +127,7 @@ def main(argv=None):
     run=sub.add_parser("check")
     run.add_argument("manifest",type=Path)
     run.add_argument("--evidence-root",type=Path,required=True)
+    run.add_argument("--check-png", action="store_true", help="PNG 증빙 청크 및 CRC 검사")
     run.add_argument("--as-of",required=True)
     try:
         a=p.parse_args(argv)
@@ -127,7 +138,7 @@ def main(argv=None):
             root=a.evidence_root.resolve(strict=True)
             if not root.is_dir():
                 raise ValueError("증빙 루트를 폴더로 지정하세요")
-            report=validate(c,read_json(a.manifest),root,calendar_date(a.as_of))
+            report=validate(c,read_json(a.manifest),root,calendar_date(a.as_of),check_png=a.check_png)
         print(json.dumps(report,ensure_ascii=False,indent=2))
         if a.op=="catalog":
             return 0

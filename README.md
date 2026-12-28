@@ -28,3 +28,11 @@ Windows에서 필요하면 `python` 대신 `py -3` 사용.
   증빙 폴더에서만 사용하고, 실행 중 외부에서 폴더를 바꾸지 마세요.
 
 [근거와 적용 범위](SOURCES.md) · [MIT 라이선스](LICENSE)
+
+### PNG 화면 캡처 증빙 추가 검사
+
+`python evidence.py check manifest.json --evidence-root . --as-of 2026-12-28 --check-png`
+
+[Seo-Faper의 디지털 포렌식 예제](https://github.com/Seo-Faper/DigitalForensics-Script)에서 PNG 청크 CRC 아이디어를 참고해 독립 구현했습니다. 파일을 복구하거나 변경하지 않습니다. 기본 검사에는 변화가 없습니다.
+
+옵션을 켜면 .png 파일(대소문자 무관)에 대해 SHA-256과 같은 바이트로 서명, 첫 IHDR 및 크기, 청크 경계와 CRC, 비어 있지 않은 IDAT 존재, IEND 및 후행 데이터를 확인합니다. 최대 32 MiB를 메모리에 보관하며 청크 65,536개 초과는 검토 대상입니다. png_check에 결과가 표시됩니다. 상태 우선순위는 hash_mismatch → png_review_needed → review_overdue → evidence_recorded입니다. 검토 필요 시 종료 코드 1입니다. 픽셀 디코딩, 전체 PNG 규격 검증, 진위 판별은 하지 않습니다.
