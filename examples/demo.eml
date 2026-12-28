@@ -1,0 +1,17 @@
+From: demo@example.invalid
+To: review@example.invalid
+Subject: Demo
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="demo-42"
+
+--demo-42
+Content-Type: text/html; charset=utf-8
+
+<p>내부용 계좌 변경 요청</p><a href="https://example.invalid/check?key=demo">문서</a>
+--demo-42
+Content-Type: text/plain
+Content-Disposition: attachment; filename="demo.txt"
+Content-Transfer-Encoding: base64
+
+YWJj
+--demo-42--
